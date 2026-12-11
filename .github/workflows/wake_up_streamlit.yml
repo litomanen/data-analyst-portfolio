@@ -1,0 +1,51 @@
+name: Acordar App Streamlit
+
+on:
+  schedule:
+    # Corre a cada 12 horas (às 08:00 e às 20:00 UTC) # Runs at 08:00 and 20:00
+    - cron: '0 8,20 * * *'
+  workflow_dispatch: # Permite correr manualmente na aba Actions para testar
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Playwright e Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Abrir app e clicar no botão se estiver inativa
+        env:
+          STREAMLIT_URL: "https://data-analyst-portfolio-xflapcl2gg22psiznoksbj.streamlit.app/"
+        run: |
+          python -c "
+          import os, time
+          from playwright.sync_api import sync_playwright
+
+          url = os.environ['STREAMLIT_URL']
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              print(f'A aceder a {url}...')
+              page.goto(url, wait_until='networkidle', timeout=60000)
+
+              # Procura o botão de reativação do Streamlit Cloud
+              wake_button = page.locator('button', has_text='Yes, get this app back up!')
+              if wake_button.count() > 0:
+                  print('App inativa detetada. A clicar no botão...')
+                  wake_button.first.click()
+                  # Espera até 60s para o contentor arrancar e a app carregar
+                  page.wait_for_timeout(45000)
+                  print('App reativada.')
+              else:
+                  print('A app já estava ativa.')
+
+              browser.close()
+          "
+              
