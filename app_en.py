@@ -18,6 +18,92 @@ def render_header_with_icon(image_path, title_text, icon_width=35):
         unsafe_allow_html=True
     )
 
+# Função para gerar imagens e banners em Base64 para exibição no Streamlit
+def render_full_image(image_path: str, border_radius: int = 12):
+    """Converte uma imagem para Base64 e renderiza em largura total sem ícone de ampliar."""
+    with open(image_path, "rb") as image_file:
+        img_base64 = base64.b64encode(image_file.read()).decode("utf-8")
+
+    st.markdown(
+        f"""
+        <img
+            src="data:image/jpeg;base64,{img_base64}"
+            style="
+                width: 100%;
+                border-radius: {border_radius}px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+                display: block;
+            "
+        />
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def set_sidebar_background(image_path: str):
+    """Aplica uma imagem de fundo em Base64 na sidebar com camada escura para legibilidade."""
+    with open(image_path, "rb") as f:
+        img_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+    st.markdown(
+        f"""
+        <style>
+        [data-testid="stSidebar"] > div:first-child {{
+            background-image:
+                linear-gradient(
+                    180deg,
+                    rgba(11, 21, 36, 0.82) 0%,
+                    rgba(11, 21, 36, 0.88) 55%,
+                    rgba(9, 17, 30, 0.94) 100%
+                ),
+                url("data:image/jpeg;base64,{img_b64}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-right: 1px solid rgba(56, 163, 255, 0.28);
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+#Background for Projects page
+st.set_page_config(layout="wide")
+
+def get_base64_image(image_path: str) -> str:
+  with open(image_path, "rb") as img_file:
+    return base64.b64encode(img_file.read()).decode()
+
+
+bg_base64 = get_base64_image("images/projects_template.jpeg")
+
+st.markdown(
+    f"""
+    <style>
+    [data-testid="stAppViewContainer"] {{
+        background-color: #0C1824;
+        background-image: url("data:image/jpeg;base64,{bg_base64}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+
+    /* Mantém o fundo próprio da sidebar sem ser coberto pela imagem principal */
+    [data-testid="stSidebar"] {{
+        background-color: #132638;
+        background-image: none;
+    }}
+
+    /* Opcional: torna o topo transparente para não criar uma faixa sólida indesejada */
+    [data-testid="stHeader"] {{
+        background: transparent;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 @st.dialog("Professional Certifications")
 def show_certificates():
     st.write("View certificates of completed courses and training programs:")
@@ -55,24 +141,52 @@ st.markdown("""
         display: none !important;
     }
 
-    /* 1. ESTILIZAÇÃO COMPLETA DA SIDEBAR (Estilo FC88) */
+    /* 1. ESTILIZAÇÃO COMPLETA DA SIDEBAR */
     section[data-testid="stSidebar"] {
         background-color: #1e293b !important;
         border-right: 2px solid #334155 !important;
     }
 
-    /* Título do Menu na Sidebar */
+    /* Margem uniforme para alinhar MENU e botões pelo mesmo eixo esquerdo */
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
+    }
+
+    /* Cabeçalho MENU + ícone */
+    .menu-header-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 18px 0;
+        padding: 0;
+    }
+
     .menu-title {
         font-family: 'Bebas Neue', sans-serif !important;
         font-size: 2.8rem !important;
-        color: #38bdf8 !important;
+        color: #ffffff !important;
         letter-spacing: 2px !important;
-        margin-bottom: 20px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         text-transform: uppercase !important;
     }
 
+    /* Garante que o contentor do botão ocupa toda a largura disponível */
+    section[data-testid="stSidebar"] .stElementContainer:has(.stButton),
+    section[data-testid="stSidebar"] .stButton {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
     /* Botões do Menu na Sidebar */
-    section[data-testid="stSidebar"] .stButton button {
+    section[data-testid="stSidebar"] .stButton > button {
+        width: 100% !important;
+        min-width: 100% !important;
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
         background-color: transparent !important;
         color: #f8fafc !important;
         font-family: 'Bebas Neue', cursive, sans-serif !important;
@@ -81,42 +195,51 @@ st.markdown("""
         text-transform: uppercase !important;
         border: none !important;
         border-bottom: 2px dashed #38bdf8 !important;
-        border-radius: 0px !important;
+        border-radius: 0 !important;
+        padding: 10px 0 !important;
+        margin: 0 0 12px 0 !important;
+        transition: all 0.25s ease !important;
+    }
+
+    /* Alinha o texto interno do botão à esquerda sem recuo extra */
+    section[data-testid="stSidebar"] .stButton > button > div,
+    section[data-testid="stSidebar"] .stButton > button [data-testid="stMarkdownContainer"],
+    section[data-testid="stSidebar"] .stButton > button p {
         width: 100% !important;
         text-align: left !important;
-        justify-content: flex-start !important;
-        padding: 12px 5px !important;
-        margin-bottom: 10px !important;
-        transition: all 0.3s ease !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     /* Efeito Hover na Sidebar */
-    section[data-testid="stSidebar"] .stButton button:hover {
+    section[data-testid="stSidebar"] .stButton > button:hover {
         color: #38bdf8 !important;
-        padding-left: 15px !important;
+        padding-left: 10px !important;
         border-bottom: 2px solid #38bdf8 !important;
-        background-color: #0f172a !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
     }
 
-    /* Botão de abrir/fechar sidebar */
-    .stApp header button, 
-    button[aria-label="Expand sidebar"], 
-    [data-testid="stHeader"] button,
-    section[data-testid="stSidebar"] button[aria-label="Collapse sidebar"],
-    section[data-testid="stSidebar"] button {
-        background-color: #f59e0b !important;
+    /* Botão de abrir/fechar sidebar (cobre seletores atuais do Streamlit) */
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stExpandSidebarButton"] button,
+    section[data-testid="stSidebar"] [data-testid="baseButton-headerNoPadding"],
+    section[data-testid="stSidebar"] [data-testid="baseButton-header"],
+    .stApp header button {
+        background-color: #ffffff !important;
         border: 1px solid #38bdf8 !important;
         border-radius: 8px !important;
         padding: 4px !important;
+        opacity: 1 !important;
     }
 
-    .stApp header button svg *,
-    section[data-testid="stSidebar"] button svg * {
+    [data-testid="stSidebarCollapseButton"] svg,
+    [data-testid="stExpandSidebarButton"] svg,
+    section[data-testid="stSidebar"] [data-testid="baseButton-headerNoPadding"] svg,
+    .stApp header button svg {
         color: #ffffff !important;
         fill: #ffffff !important;
         stroke: #ffffff !important;
-    }
-
+}
     /* Background geral escuro */
     .stApp {
         background-color: #0f172a;
@@ -257,22 +380,15 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- NAVEGAÇÃO LATERAL (ESTILO FC88) ---
-with open("images/menu.png", "rb") as f:
+set_sidebar_background("images/sidebar.jpeg")
+with open("images/menu_1.png", "rb") as f:
     menu_img = base64.b64encode(f.read()).decode()
 
 st.sidebar.markdown(
     f"""
-    <div style="display:flex;align-items:center;gap:15px;">
-        <img src="data:image/jpeg;base64,{menu_img}" width="50">
-        <span style="
-            color:#ffffff;
-            font-size:3rem;
-            font-weight:bold;
-            font-family:'Bebas Neue',sans-serif;
-            line-height:1;
-        ">
-            MENU
-        </span>
+    <div class="menu-header-row">
+        <img src="data:image/png;base64,{menu_img}" width="42" style="display:block; flex-shrink:0;">
+        <span class="menu-title">MENU</span>
     </div>
     """,
     unsafe_allow_html=True,
@@ -294,141 +410,62 @@ if st.sidebar.button("04. CONTACT", key="btn_cont"):
     st.session_state.menu_opcao = "Contacto"
 
 menu = st.session_state.menu_opcao
+
 # --- 1. INÍCIO & BIO ---
 if menu == "Início & Bio":
 
     st.markdown(
-        '<span class="badge">Available for New Projects</span>',
-        unsafe_allow_html=True
+        """
+        <style>
+        /* Aproxima os botões do bloco superior */
+        [data-testid="stHorizontalBlock"] {
+            margin-top: -8px;
+        }
+
+        /* Estilo unificado para botão e link_button */
+        [data-testid="stButton"] > button,
+        [data-testid="stLinkButton"] > a {
+            background: rgba(15, 32, 52, 0.85);
+            color: #E6F1FF;
+            border: 1px solid rgba(56, 163, 255, 0.45);
+            border-radius: 10px;
+            padding: 0.65rem 1.2rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        [data-testid="stButton"] > button:hover,
+        [data-testid="stLinkButton"] > a:hover {
+            background: rgba(24, 54, 88, 0.95);
+            border-color: #38A3FF;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
 
-    st.write("")
-
-    col_foto, col_info = st.columns([1, 4])
-
-    with col_foto:
-        st.image("images/joao.png", width=200)
-
-    with col_info:
-        st.markdown(
-        "<h1 style='color:white;margin-bottom:0;'>"
-        "JOÃO SILVA | DATA ANALYST PORTFOLIO"
-        "</h1>",
-        unsafe_allow_html=True
-        )
-
-        st.markdown(
-        "Industrial experience combined with data analysis to generate value through information."
-        )
-
-        st.markdown(
-            "<h2 style='color:#29A8FF;'>"
-            "TRANSFORMING DATA INTO STRATEGIC BUSINESS INSIGHTS."
-            "</h2>",
-            unsafe_allow_html=True
-        )
+    render_full_image("images/banner.jpeg")
     st.divider()
-    
-    # Secções de Perfil Profissional e Sobre Mim
-    col1, col2 = st.columns([1, 1.2])
-    
-    with col1:
-        st.markdown("### Professional Profile")
-        
-        st.write("Field: Data Analysis & Business Intelligence")
-        
-        st.write("### Education:")
-        st.write("- Food Engineering Degree – Coimbra School of Agriculture")
-        st.write("- Data Analyst Course – Tokio School (Online)")
-        st.write("- SQL Fundamentals – Coursera")
-        
-        st.write("### Professional Edge")
-        st.write("**Food Engineering + Production Management + Data Analytics**")
-        st.write("**Key Areas of Impact:**")
-        st.write("📈 Strategic Decision-Making")
-        st.write("📊 Business Intelligence")
-        st.write("🔍 Predictive Analytics")
-        st.write("⚙️ Operational Excellence")
+    render_full_image("images/about_me.jpeg")
+    st.divider()
 
-    with col2:
-        st.markdown("### About Me")
-        st.markdown("""
-                    Data Analyst with a background in Food Engineering and experience in industrial production management.
-
-                    Specialized in transforming operational data into actionable insights that support decision-making, process optimization, and enhanced operational performance.
-                    """)
-
-        st.markdown("**Tools & Technologies:**")
-        col1, col2 = st.columns(2)
-        with col1:
-            render_header_with_icon("images/python_logo.png", "Python")
-            render_header_with_icon("images/logo_sql.png", "SQL")
-        with col2:
-            render_header_with_icon("images/PowerBI_logo.png", "Power BI")
-            render_header_with_icon("images/excel_logo.png", "Excel")
-
-        st.markdown("""
-                    **Business Value Delivered:**
-
-                    • ETL and data transformation  
-                    • Executive dashboard development  
-                    • Reporting and analytics automation  
-                    • Exploratory data analysis and predictive modeling  
-                    • Data-driven operational optimization
-                    """)
-        
-        st.markdown("---")
-        c1, c2 = st.columns(2)
-        with c1:
-            # Ao clicar, abre o pop-up com os certificados em vez de ir para o LinkedIn
-            if st.button("🎓 View Certifications"):
-                show_certificates()
-        with c2:
-            st.link_button("💻 GitHub", "https://github.com/litomanen")
+    c1, c2 = st.columns([1, 1], gap="medium")
+    with c1:
+        # Ao clicar, abre o pop-up com os certificados em vez de ir para o LinkedIn
+        if st.button("🎓 View Certifications", use_container_width=True):
+            show_certificates()
+    with c2:
+        st.link_button("💻 GitHub", "https://github.com/litomanen", use_container_width=True)
 
 # --- 2. COMPETÊNCIAS ---
 elif menu == "Competências":
-    st.title("Technical Skills")
-    st.write("Skills and technologies used to transform data into actionable insights for decision-making.")
+    render_full_image("images/skills.jpeg")
 
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        render_header_with_icon("images/logo_sql.png", " Data Engineering")
-        st.write("- Advanced SQL Querying")
-        st.write("- Relational Data Modeling")
-        st.write("- ETL & Data Integration")
-
-    with col2:
-        render_header_with_icon("images/python_logo.png", " Data Analytics")
-        st.write("- Data Preparation & Cleaning")
-        st.write("- Exploratory Data Analysis (EDA)")
-        st.write("- Data Visualization & Exploration")
-
-    with col3:
-        render_header_with_icon("images/PowerBI_logo.png", " Business Intelligence")
-        st.write("- Dimensional Modeling")
-        st.write("- KPI Development & DAX Analytics")
-        st.write("- Executive Dashboards & Reporting")
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    esp1, col4, col5, esp2 = st.columns([0.5, 1, 1, 0.5])
-    with col4:
-        render_header_with_icon("images/ML_logo.png", " Advanced Analytics")
-        st.write("- Machine Learning")
-        st.write("- Feature Engineering")
-        st.write("- Model Evaluation & Comparison")
-
-    with col5:
-        render_header_with_icon("images/excel_logo.png", " Analytics & Automation")
-        st.write("- Power Query e Power Pivot")
-        st.write("- Analytical Models & Advanced Formulas")
-        st.write("- Interactive Reporting & Data Analysis")
-        
 # --- 3. PROJETOS ---
 elif menu == "Projetos":
-    st.title("Data Analytics Projetcs")
+    st.title("Data Analytics Projects")
     st.write("Filter projects by primary technology:")
     
     categoria = st.selectbox(
@@ -440,42 +477,58 @@ elif menu == "Projetos":
 
     # 1. PROJETO SQL & ANÁLISE DE E-COMMERCE
     if categoria in ["All", "SQL"]:
-        render_header_with_icon("images/logo_sql.png", "E-Commerce Performance & Logistics Analytics (Olist Dataset)")
-        st.caption("**Stack:** SQL | Databricks | SQLite | CTEs | Window Functions | NLP (TF-IDF) | Custom Metrics (DDI, FES)")
+        render_header_with_icon("images/logo_sql.png", "E-Commerce Sales & Satisfaction Analysis (Olist, 99k Orders)")
+        st.caption("**Stack:** SQL (SQLite) | Joins | Views | Data Cleaning | Python (Plotly) | Public dataset: Olist Brazilian E-Commerce")
         
         st.write("""
-        Advanced analysis of the Olist marketplace dataset to uncover purchasing patterns, 
-        payment behavior, the impact of logistics on customer satisfaction, and customer sentiment insights through review text mining.
+        End-to-end SQL analysis of a Brazilian marketplace: schema validation, data cleaning,
+        and the link between revenue, payment behaviour and customer satisfaction.
         """)
+
+        st.markdown("""
+                        <style>
+                        [data-testid="stMetricValue"],
+                        [data-testid="stMetricValue"] * { color: #ffffff !important; }
+                        [data-testid="stMetricLabel"],
+                        [data-testid="stMetricLabel"] * { color: #cbd5e1 !important; }
+                        </style>
+                    """, unsafe_allow_html=True)
         
-        with st.expander("🔍 Project Details: Architecture, Advanced Metrics, NLP & Business Insights", expanded=False):
-            st.markdown("#### 1. Business Challenge & Approach")
-            st.write("""
-            UAnalyze the end-to-end e-commerce order lifecycle, identifying how payment behavior, delivery performance, 
-            and geographic distance influence customer satisfaction and operational efficiency 
-            """)
+        k1, k2, k3, k4, k5 = st.columns(5)
+        k1.metric("Orders analysed", "99,441")
+        k2.metric("Revenue paid by credit card", "78.3%")
+        k3.metric("Avg. instalments", "3.5")
+        k4.metric("Avg. delivery time", "12.6 days")
+        k5.metric("Late deliveries", "8.0 %")
 
-            st.markdown("#### 2. Custom Metrics & Advanced Analytics")
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                st.markdown('<div class="metric-card"><b>Delivery Delay Index (DDI)</b><br>Custom metric designed to quantify the gap between expected and actual delivery performance: DDI = Actual Date - Estimated Delivery Date.</div>', unsafe_allow_html=True)
-            with c2:
-                st.markdown('<div class="metric-card"><b>Fulfillment Efficiency Score (FES)</b><br>Regional density metric measuring the proportion of local orders within a state to assess logistical efficiency and potential delivery friction.</div>', unsafe_allow_html=True)
-            with c3:
-                st.markdown('<div class="metric-card"><b>NLP & TF-IDF</b><br>Customer review text mining using TF-IDF to identify terms and themes most strongly associated with negative customer experiences.</div>', unsafe_allow_html=True)
-
-            st.markdown("#### 3. Key Findings & Insights")
+        st.image("images/olist_top_categories.png",
+                caption="Top categories by revenue: orders, average review score and % negative reviews (SQL output)",
+                use_container_width=True
+                )
+        
+        with st.expander("🔍 Project Details: Method, Findings & Recommendations", expanded=False):
+            st.markdown("#### 1. Method")
             st.write("""
-            * **Payment Behavior & Installment Dominance:** Credit cards account for **78.4% of total revenue**, with customers using an average of **3.5 installments** per transaction, showing that financing is a critical conversion driver.
-            * **The Category Paradox (Revenue vs. Dissatisfaction):** Leading categories like `bed_bath_table` generate over 1 million R$ in revenue, but exhibit critical rates of negative reviews (~18.8%), proving that high volume does not always translate to perceived quality.
-            * **Delivery Performance & Customer Satisfaction:** Cross-state orders represent the vast majority of dissatisfaction hotspots. The deviation between estimated and actual delivery time (DDI) drastically degrades the `review_score`.
-            """)
+                    * Loaded 9 CSV tables into SQLite and validated primary/foreign keys (100% integrity on 6 of 7 relationships).
+                    * Built cleaned SQL views: 610 products without category fixed, review duplicates removed, timestamps standardised.
+                    * Queried revenue, ticket size, payment mix and category quality with multi-table joins.
+                    """)
 
-            st.markdown("#### 4. Strategic Recommendations")
+            st.markdown("#### 2. Key Findings")
             st.write("""
-            * **Category-Based Logistics Optimization:** Develop strategic partnerships with logistics providers specialized in bulky-product transportation to improve delivery performance in high-volume categories such as bed_bath_table and furniture_decor.
-            * **Regional Seller Expansion:** Expand seller acquisition efforts in high-demand regions to improve fulfillment efficiency, reduce delivery lead times, and increase the Fulfillment Efficiency Score (FES).
-            """)
+                        * **Scale:** 99,441 orders (96,478 delivered, 97%), about R$ 16.0M in payments.
+                        * **Payments:** credit cards generate **78.3%** of revenue with **3.5 instalments** on average. Bank slip is **17.9%**.
+                        * **Revenue vs. satisfaction:** `bed_bath_table` has R$ 1.03M in revenue but **18.9%** negative reviews, against **13.7%** for the top-revenue category (`health_beauty`).
+                        * **Growth:** monthly orders grew from 750 (Jan 2017) to about 7,300 (Nov 2017, Black Friday peak).
+                        * **Delivery vs. satisfaction:** orders delivered more than 7 days late average a review score of **1.73** (**78%** negative), versus **4.29** (**9%**) for on-time orders. The 8% of orders delivered late generate about 34% of all negative reviews.
+                    """)
+
+            st.markdown("#### 3. Strategic Recommendations")
+            st.write("""
+                    * **Target the severe-delay tail:** orders delivered more than 7 days late are 3.4% of deliveries but drive about 21% of negative reviews. Monitoring carriers and sellers on this tail is the highest-impact lever.
+                    * **Review delivery estimates:** satisfaction drops sharply once the promised date is missed (4.29 → 3.18 stars), so more realistic estimated dates may reduce negative reviews.
+                    * **Investigate high-revenue, low-satisfaction categories:** `bed_bath_table`, `furniture_decor` and `computers_accessories` exceed 18% negative reviews. Next step: check whether late deliveries explain it.
+                    """)
 
             st.markdown("---")
             st.link_button("💻 View GitHub Repository", "https://github.com/litomanen/E-Commerce_Analytics_Olist")
@@ -483,224 +536,245 @@ elif menu == "Projetos":
     st.divider()
     # 2. PROJETO MACHINE LEARNING
     if categoria in ["All", "Machine Learning"]:
-        render_header_with_icon("images/ML_logo.png", "Employee Attrition / Churn Predictive Model")
-        st.caption("**Stack:** Python | Scikit-Learn | Pandas | StandardScaler | Logistic Regression | Decision Tree | Random Forest | Joblib")
-    
+        render_header_with_icon("images/ML_logo.png", "Employee Attrition Prediction (Logistic Regression)")
+        st.caption("**Stack:** Python | Scikit-Learn | Pandas | StandardScaler | Logistic Regression | Decision Tree | Random Forest | Joblib | Public (fictional) dataset: IBM HR Analytics")
+
         st.write("""
-        Machine Learning project focused on predicting and mitigating voluntary employee turnover (*Employee Attrition*).
-        The model identifies profiles at high risk of resignation, enabling the HR team to act proactively in talent retention.
+        Predicts which employees are at risk of leaving so HR can act early. Three models were compared and
+        selected on recall, because missing a leaver costs more than an extra 1-on-1 meeting.
         """)
-    
-        with st.expander("🔍 Project Details: Business Problem, Methodology & Results", expanded=False):
-            st.markdown("#### 1. The Business Problem")
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Employees analysed", "1,470")
+        k2.metric("Attrition rate", "16.1%")
+        k3.metric("Recall (5-fold CV)", "71% ± 4", help="62% on the 294-employee hold-out")
+        k4.metric("ROC-AUC (5-fold CV)", "0.82")
+
+        st.image("images/churn_confusion_matrix.png",
+                caption="Logistic Regression on 294 test employees: 29 leavers caught, 18 missed, 55 false alarms",
+                width=480)
+
+        with st.expander("🔍 Project Details: Method, Results & Limitations", expanded=False):
+            st.markdown("#### 1. Business Problem")
+            st.write("Turnover brings recruitment, training and know-how costs. The goal was to flag employees at risk before they resign.")
+
+            st.markdown("#### 2. Data & Preparation")
             st.write("""
-            Employee turnover generates high recruitment, training, and technical knowledge loss costs. 
-            The challenge was to identify patterns in historical HR data explaining departures and build a predictive model to early flag employees at risk.
+            - **Data:** 1,470 employees (1,233 stayed, 237 left: **83.88% / 16.12%**).
+            - **Cleaning:** dropped 4 constant or ID columns; one-hot encoding for categoricals.
+            - **No leakage:** `StandardScaler` fitted on the training set only; stratified 80/20 split.
+            - **Imbalance:** `class_weight='balanced'`; evaluation on recall, F1 and ROC-AUC rather than accuracy.
             """)
 
-            st.markdown("#### 2. Data Preparation & Imbalance Handling")
-            st.write("""
-            - **Class Imbalance:** The dataset showed a strong disproportion (**83.87% Stayed / 16.13% Left**).
-            - **Handling:** Applied class weighting technique (`class_weight='balanced'`) to penalize errors in the minority class (departure).
-            - **Feature Engineering:** Categorical encoding via *One-Hot Encoding* (`pd.get_dummies`) and continuous standardization with *StandardScaler*.
-            - **Data Splitting:** Stratified split (`stratify=y`) into **80% Train and 20% Test**.
-            """)
-
-            st.markdown("#### 3. Model Performance Comparison")
-            st.write("""
-            Evaluation prioritized **Recall (Sensitivity)** on the departure class, given that the financial and operational cost of missing a departing employee (False Negative) is substantially higher than scheduling a preventive meeting (False Positive).
-            """)
-
-            # Results Comparison Table
+            st.markdown("#### 3. Model Comparison (hold-out and 5-fold CV)")
             df_resultados = pd.DataFrame({
-                "Model": ["Logistic Regression (Ideal)", "Decision Tree (depth=5)", "Random Forest (depth=6)"],
-                "Precision (1)": [0.35, 0.36, 0.50],
-                "Recall (1)": ["62.0%", "53.2%", "34.0%"],
-                "F1-Score": [0.44, 0.43, 0.41],
-                "ROC-AUC": [0.7983, 0.6517, 0.7683],
-                "General Accuracy": [0.7517, 0.7721, 0.8401],
-                "Diagnosis": ["Balanced (Production)", "Balanced", "Pronounced Overfitting"]
+                "Model": ["Logistic Regression", "Decision Tree (depth 5)", "Random Forest (depth 6)"],
+                "Precision(hold-out)": ["0.35", "0.36", "0.50"],
+                "Recall(hold-out)": ["61.7%", "53.2%", "34.0%"],
+                "ROC-AUC (5-fold CV)": ["0.824 ± 0.024", "0.697 ± 0.028", "0.794 ± 0.024"],
+                "Recall (5-fold CV)": ["0.71 ± 0.04", "0.57 ± 0.05", "0.43 ± 0.03"],
+                "Recall train → test": ["79.5% → 61.7%", "72.6% → 53.2%", "81.6% → 34.0%"]
             })
-        
             st.dataframe(df_resultados, use_container_width=True, hide_index=True)
 
-            st.info("""
-            **Selected Production Model:** **Logistic Regression**  
-            Although Random Forest presented higher general Accuracy (84%), it suffered from overfitting and failed to capture actual departures (Recall of only 34%). Logistic Regression ensured the highest **Recall (62%)** and **ROC-AUC (0.7983)**, demonstrating predictive stability and absence of overfitting.
+            st.markdown("""
+                <div style="background:#12263f; border-left:4px solid #38bdf8; padding:1rem 1.2rem;
+                border-radius:8px; color:#e2e8f0; line-height:1.6;">
+                <b>Selected model: Logistic Regression.</b> Highest recall in 5-fold cross-validation (71% vs 57% and 43%) and the best ROC-AUC (0.82).
+                Random Forest reaches 84% accuracy on the hold-out, the same as predicting that nobody leaves, but catches only 34% of leavers at the default threshold.
+                On the hold-out, alerts are 2.2x more likely to be real leavers than a random pick (35% precision vs 16% base rate), but about 2 in 3 alerts are false alarms.
+                </div>
+            """, unsafe_allow_html=True)
+
+            st.markdown("" "")
+            st.image("images/churn_model_comparison.png",
+                        caption="5-fold stratified cross-validation: recall and ROC-AUC (mean ± std)",
+                        use_container_width=True)
+
+            st.markdown("#### 4. What Is Associated With Attrition")
+            st.write("""
+            * **Overtime:** **30.5%** attrition with overtime vs **10.4%** without.
+            * **Early career:** the decision tree's first split is **2.5 years** of total experience.
+            * **Experienced staff:** overtime and monthly income are the decisive splits in the decision tree.
+            * **Model coefficients:** overtime, frequent business travel and years since last promotion increase risk; total experience, years with the same manager and job/environment satisfaction reduce it. These are associations, not causes.
             """)
 
-            st.markdown("#### 4. Key Business Insights & Retention Levers")
+            st.image("images/churn_drivers.png", use_container_width=True)
+
+            st.markdown("#### 5. Limitations")
             st.write("""
-            * **OverTime (`OverTime`):** Constitutes the main isolated churn acceleration factor. Employees with frequent overtime have a high exit risk.
-            * **Total Working Years (`TotalWorkingYears`):** Early-career employees (juniors) exhibit higher volatility in the first 24 months.
-            * **Monthly Income (`MonthlyIncome`):** Salary levels below market average for demanding roles significantly increase the turnover rate.
+            * Hold-out test of 294 employees (47 leavers): the 62% recall is roughly 47–74% at 95% confidence. 5-fold cross-validated recall is **71% ± 4**, the more reliable figure.
+            * Fictional public dataset; the model is exported (`joblib`) but not deployed.
             """)
 
             st.markdown("---")
             st.link_button("💻 View Complete GitHub Repository", "https://github.com/litomanen/hr_attrition_prediction/tree/main/ML")
 
+
         st.divider()
 
     # 3. PROJETO POWER BI
     if categoria in ["All", "Power BI"]:
-        render_header_with_icon("images/PowerBI_logo.png", "Operational Management, Risk & Energy Efficiency Dashboard (ESG)")
-        st.caption("**Stack:** Power BI | DAX | Power Query | Azure Maps | GIS Analytics | Streamlit Integration")
-    
+        render_header_with_icon("images/PowerBI_logo.png", "Power BI Showcase: Building Portfolio Dashboard")
+        st.caption("**Stack:** Power BI | DAX | Azure Maps | Drillthrough | Bookmarks | Synthetic dataset (500 buildings)")
+
         st.write("""
-            Multilevel analytical dashboard developed for the continuous monitoring of 500 buildings in Portugal. 
-            The platform combines dynamic geolocation via Azure Maps, operational risk matrices, and ESG indicators 
-            (CO₂ footprint and energy efficiency) to support asset managers in decision-making.
+        Three-page interactive report built to showcase Power BI end to end: a map with drillthrough to a building
+        detail page, and a bookmark-driven analysis page covering risk, energy efficiency and CO₂.
+        """)
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Buildings", "500")
+        k2.metric("Incidents (5 years)", "252")
+        k3.metric("Rated D–E", "45.8%")
+        k4.metric("Pre-2000 needing renovation", "65.55%")
+
+        tabs = st.tabs(["Map & navigation", "Risk", "Energy", "Environment", "Building detail"])
+        imgs = ["pbi_home.jpeg", "pbi_risk.png", "pbi_energy.jpeg", "pbi_environment.png", "pbi_building_detail.jpeg"]
+        for tab, img in zip(tabs, imgs):
+            with tab:
+                st.image(f"images/{img}", use_container_width=True)
+
+        with st.expander("🔍 What this project demonstrates", expanded=False):
+            st.write("""
+            * **Navigation:** 3 pages, drillthrough from the map to a building page, and a bookmark navigator for the 3 analysis views.
+            * **Visuals:** Azure Maps, scatter, 100% stacked column, gauge, KPI cards, tables and decade slicers.
+            * **DAX:** 7 documented measures using variables, `CALCULATE`, `DISTINCTCOUNT`, `DIVIDE` and context control with `ALL`.
+            * **Design:** custom background, buttons and consistent typography.
             """)
-    
-        with st.expander("🔍 Project Details: Data Analysis, DAX Metrics & Visualization", expanded=False):
-            st.markdown("#### 1. The Operational Challenge")
-            st.write("""
-                Infrastructure managers need a centralized tool to identify energy-inefficient buildings, 
-                prioritize structural renovation interventions, and evaluate the actual relationship between theoretical risk (*Hazard Risk*) and the effective volume of incidents.
-                """)
+            st.code("""% Pre-2000 Needing Renovation =
+                    VAR Pre2000 =
+                    CALCULATE(DISTINCTCOUNT(building_data[building_id]), building_data[year_built] < 2000)
+                    VAR Pre2000Renovation =
+                    CALCULATE(DISTINCTCOUNT(building_data[building_id]),
+                    building_data[year_built] < 2000, building_data[renovation_needed] = "Yes")
+                    RETURN DIVIDE(Pre2000Renovation, Pre2000, 0)
 
-            st.markdown("#### 2. Data Processing & Feature Engineering")
-            st.write("""
-                - **Data Source:** Unified dataset (`building_data`) containing geographic attributes, energy consumption metrics, maintenance costs, CO₂ emissions, and 5-year incident history.
-                - **Power Query & ETL:** Cleaning records, data type standardization, unit conversion, and creation of derived attributes (construction decades and energy efficiency tier grouping).
-                - **Geolocation:** Integration with Azure Maps for vector mapping of the 500 buildings with color coding and contextualized *Drillthrough* details.
-                """)
+                    % Buildings by Rating =
+                    DIVIDE(
+                    DISTINCTCOUNT(building_data[building_id]),
+                    CALCULATE(DISTINCTCOUNT(building_data[building_id]), ALL(building_data[energy_rating]))
+                )""", language="sql")
 
-            st.markdown("#### 3. Executive DAX Metrics")
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                st.markdown(
-                    '<div class="metric-card"><b>Risk & Incidence</b><br>'
-                    'Measure <code>Incidence Rate</code> to calculate the volume of occurrences weighted by total buildings per region.</div>', 
-                    unsafe_allow_html=True
-                )
-            with c2:
-                st.markdown(
-                    '<div class="metric-card"><b>ESG & Sustainability</b><br>'
-                    'Measures <code>% Inefficient Buildings (D-E)</code> and <code>CO2 per m2</code> for ecological footprint diagnosis.</div>', 
-                   unsafe_allow_html=True
-                )
-            with c3:
-                st.markdown(
-                    '<div class="metric-card"><b>Asset Lifecycle</b><br>'
-                    'Measure <code>% Pre-2000 Renovation</code> to map investment urgency in buildings over 20 years old.</div>', 
-                    unsafe_allow_html=True
-                )
+            st.markdown("""
+        <div style="background:#12263f; border-left:4px solid #38bdf8; padding:1rem 1.2rem; border-radius:8px;
+                    color:#e2e8f0; line-height:1.6; margin:1.5rem 0 2rem 0;">
+        <b>Data note:</b> the 500-building dataset is synthetic and was provided as a practice exercise in a Power BI course. The report design, DAX measures and navigation were built by me; figures are illustrative and not real portfolio results.
+        </div>
+        """, unsafe_allow_html=True)
 
-            st.markdown("#### 4. Key Business Findings (*Data Storytelling*)")
-            st.write("""
-                * **Risk Anomaly:** It was found that buildings classified as low risk recorded, for instance in the Center zone, a higher volume of incidents (36) compared to high-risk ones (25).
-                * **Relative Incidence:** Although the Center region leads in absolute numbers of incidents, **Lisbon presents the highest relative incidence rate (64.71%)**.
-                * **Renovation Urgency:** **65.55% of buildings built before 2000 need renovation**, representing the main cause of energy inefficiency and CO₂ emissions of the portfolio (45.80% of buildings in classes D-E).
-                """)
-
-            st.markdown("---")
-        
-            col_lnk1, col_lnk2 = st.columns(2)
-            with col_lnk1:
-                st.link_button(
-                    "💻 View GitHub Repository", 
-                    "https://github.com/Litomanen/PowerBI_Building_Management"
-                )
-            with col_lnk2:
-                st.link_button(
-                "📖 DAX Documentation (`dax_measures_reference.md`)", 
-                "https://github.com/litomanen/PowerBI_Building_Management/blob/main/dax/dax_measures_reference.md"
-                )
-
-            st.divider()
+        _, col_lnk1, col_lnk2, _ = st.columns([1, 2, 2, 1])
+        with col_lnk1:
+            st.link_button("💻 View GitHub Repository",
+                           "https://github.com/litomanen/PowerBI_Building_Management",
+                           use_container_width=True)
+        with col_lnk2:
+            st.link_button("📖 DAX Documentation",
+                           "https://github.com/litomanen/PowerBI_Building_Management/blob/main/dax/dax_measures_reference.md",
+                           use_container_width=True)
+        st.write("")
+        st.divider()
 
     # 4. PROJETO DE GESTÃO DE ABSENTISMO INDUSTRIAL (MOD)
     if categoria in ["All", "Pandas & Python"]:
-        render_header_with_icon("images/python_logo.png", "Industrial Absenteeism Management & Direct Labor Analysis (DL)")
-        st.caption("**Stack:** Python | Pandas | Streamlit | Plotly | Dark Corporate Architecture | Pareto Principle")
-        
+        render_header_with_icon("images/python_logo.png", "Industrial Absenteeism Analytics (Direct Labor, 51 Employees)")
+        st.caption("**Stack:** Python | Pandas | Streamlit | Plotly | Pareto Analysis | Real data, anonymized")
+
         st.write("""
-        Development of an interactive executive Streamlit dashboard for advanced monitoring of 
-        direct labor indicators, integrating Pandas data processing pipelines, 
-        dynamic time delta calculations, and high-impact analytical visualizations.
+        Interactive Streamlit dashboard built on three years of real attendance records from a food-production site:
+        cleaning messy time data, quantifying absenteeism by cause, and finding where the hours are lost.
         """)
-        
-        with st.expander("🔍 Project Details: ETL, Executive KPIs & Pareto Visualization", expanded=False):
-            st.markdown("#### 1. Context & Problem Framework")
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Absenteeism rate", "8.45%", help="16,739 absence hours out of 197,992 planned (Jan 2024 – Sep 2026)")
+        k2.metric("Medical leave share", "80.5%", help="of all absence hours")
+        k3.metric("Friday vs Mon–Thu", "10.4% vs 8.0%")
+        k4.metric("80% of hours come from", "16 of 51 staff")
+
+        st.image("images/absenteeism_trend.png", use_container_width=True)
+        c1, c2 = st.columns(2)
+        c1.image("images/absenteeism_by_category.png", use_container_width=True)
+        c2.image("images/absenteeism_weekday.png", use_container_width=True)
+        st.image("images/absenteeism_pareto.png", use_container_width=True)
+
+        st.markdown("#### Key Findings")
+        st.write("""
+        * **Medical leave dominates:** 80.5% of absence hours. Unjustified and other justified absences together are only about 0.9% of planned hours, so the lever is long-term sick leave, not discretionary absence.
+        * **Friday effect:** absenteeism is 10.4% on Fridays vs 8.0% Monday–Thursday.
+        * **Concentration:** 16 of 51 employees (31%) account for 80% of absence hours, less concentrated than the classic 80/20 rule. Three long-term leaves make up 44.5% of medical-leave hours.
+        * **Department gap:** Production 9.2% vs Cleaning 1.2%.
+        * **Trend:** 7.43% (2024) → 8.39% (2025) → 9.35% (2026, Jan–Sep) in the available records.
+        """)
+
+        st.markdown("""
+        <div style="background:#12263f; border-left:4px solid #38bdf8; padding:1rem 1.2rem; border-radius:8px; color:#e2e8f0; line-height:1.6;">
+        <b>Data note:</b> real attendance records, cleaned and anonymized (random employee IDs). Employees who left the company are missing from the source records, so earlier years are incomplete and the upward trend may be overstated.
+        </div>
+        """, unsafe_allow_html=True)
+
+        with st.expander("🔍 How it was built: ETL & dashboard", expanded=False):
             st.write("""
-            Management of temporal deviations in industrial environments requires real-time visibility into absenteeism causes. 
-            The goal was to transform complex operational databases into an executive-level Business Intelligence tool, 
-            allowing filtering by year/month, tracking trends against the homologous period, and identifying critical productivity bottlenecks.
+            * **Time cleaning:** converted malformed time values (e.g. `1900-01-01 08:00`) into decimal hours (`float64`).
+            * **Standardisation:** string normalisation, accent removal and a consistent set of absence categories; Production Back Office records excluded to focus on direct labor.
+            * **Dashboard:** year/month filters, absence-by-type chart, employee ranking and Pareto curve, plus year-over-year change in percentage points.
+            * **Stack:** `Python`, `Pandas`, `Streamlit`, `Plotly`.
             """)
 
-            st.markdown("#### 2. Data Engineering & Processing (ETL)")
-            st.write("""
-            - **Temporal Normalization:** Robust conversion of `datetime` objects and correction of temporal anomalies for rigorous calculation of decimal hours (`float64`).
-            - **Multi-Level Dynamic Filters:** Cascading filter architecture by Year and Month, automatically recalculating the target hours and absence universe.
-            - **Accumulated Metrics & Deltas:** Automated comparison with the previous year (`vs previous_year`), calculating variations in percentage points with inverted conditional formatting (where absenteeism reduction is positively represented in green).
-            - **Null Handling:** Intelligent imputation and categorization of missing records to ensure the statistical integrity of the model.
-            """)
-
-            st.markdown("#### 3. Visual Architecture & Interactive Charts (Plotly)")
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                st.markdown('<div class="metric-card"><b>Executive Frames</b><br>Visual layer separation with dark outer backgrounds (#1e293b) and clean white inner backgrounds for maximum legibility.</div>', unsafe_allow_html=True)
-            with c2:
-                st.markdown('<div class="metric-card"><b>Pareto Analysis</b><br>Dual-axis combined chart (frequency bars + cumulative percentage line) focused on key impactors.</div>', unsafe_allow_html=True)
-            with c3:
-                st.markdown('<div class="metric-card"><b>Optimized Scales & Grids</b><br>Custom Y axes with fixed intervals (<i>dtick</i>) and positive angular X-axis rotation for perfect readability of long names.</div>', unsafe_allow_html=True)
-
-            st.markdown("#### 4. Technical Deliverables & UI/UX")
-            st.write("""
-            * **'Dark Corporate' Design System:** Customized interface via injected CSS with gradients, dedicated metric cards, and high-visibility typography.
-            * **Control Components:** Interactive charts by Absence Category, Employee Ranking (Top 10), and Impact Pareto Curve.
-            * **Portfolio Readiness:** Modular, clean, and structured code for demonstrating industrial data analysis skills.
-            """)
-
-            st.markdown("---")
-            st.link_button("Access Interactive Application", 
-                "https://absencemanagementmanufacturing-kyxhy7nqphmag9v6gon2n6.streamlit.app/", 
-                use_container_width=True
-            )
+        st.link_button("Open the interactive dashboard",
+            "https://absencemanagementmanufacturing-kyxhy7nqphmag9v6gon2n6.streamlit.app/",
+            use_container_width=True)
         st.divider()
 
     # 5. PROJETO EXCEL
     if categoria in ["All", "Excel"]:
-        render_header_with_icon("images/excel_logo.png", "Film Waste Analysis & Reduction in Automatic Baggers (VFFS)")
-        st.caption("**Stack:** Advanced Excel | Power Query | Power Pivot | Data Modeling | Advanced Formulas | Pareto & Industrial KPIs")
-        
+        render_header_with_icon("images/excel_logo.png", "Film Waste Audit & Costing Model: Automatic Bagging Lines (VFFS)")
+        st.caption("**Stack:** Advanced Excel | Pivot Tables & Charts | Slicers | GETPIVOTDATA | Structured Tables | Synthetic dataset")
+
         st.write("""
-        Development of an industrial control model for monitoring, quantifying, and reducing plastic film waste in automatic bagging lines within the food industry.
+        Excel audit and costing model for plastic film rejected on automatic bagging lines: it turns production records
+        into the cost of waste by product, month and cause, in an interactive four-page dashboard.
         """)
-        
-        with st.expander("🔍 Project Details: Power Query, Failure Modes & Production Indicators", expanded=False):
-            st.markdown("#### 1. The Industrial Challenge")
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Film waste cost", "€16,972")
+        k2.metric("Film wasted", "123,845 m")
+        k3.metric("Non-conforming packs", "7.4%", help="397,453 of 5.37M packs")
+        k4.metric("Waste cost per bag", "€0.0034")
+
+        tabs = st.tabs(["General analysis", "Non-conformance costs", "Non-conformance breakdown","Totals"])
+        imgs = [("vffs_general.jpeg", "General analysis page"),
+                ("vffs_costs.jpeg", "Cost of non-conforming bags by product and monthly trend"),
+                ("vffs_non_conformances.jpeg", "Non-conformance breakdown and packaging waste vs. days since last maintenance"),
+                ("vffs_totals.png", "Conforming vs non-conforming packs by product")]
+        for tab, (img, cap) in zip(tabs, imgs):
+            with tab:
+                st.image(f"images/{img}", caption=cap + " (dashboard in Portuguese)", use_container_width=True)
+
+        with st.expander("🔍 Model output & what it demonstrates", expanded=False):
             st.write("""
-            In continuous packaging lines, plastic film loss generates direct raw material costs and unplanned downtime. 
-            The objective was to map and categorize the main causes of waste (out-of-tolerance weights, printing/dating failures, and sealing/packaging defects) to act on root causes.
+            **Model output (synthetic data, Oct 2023 – Sep 2026, 13 products)**
+            * Rejected film: **€16,972** (123,845 m), with film cost per metre as the costing basis.
+            * **Weight deviations are 86.5%** of non-conforming packs; damaged packs 10% and printing 3.5%.
+            * Waste cost is evenly spread: no single product exceeds 11% of the total.
+            * Simulated maintenance scenario: the non-conformance rate rises from 5.8% (≤15 days since maintenance) to 9.4% (45–60 days). It illustrates the test the model would run with real plant data.
+
+            **Excel skills shown**
+            * Structured tables, lookups and calculated columns (`custo = metres × film cost per metre`).
+            * 8 PivotTables, 17 charts, 3 slicers linked across pages, and KPIs fed by `GETPIVOTDATA`.
+            * Four dashboard sheets with navigation buttons.
             """)
 
-            st.markdown("#### 2. ETL & Log Consolidation with Power Query")
-            st.write("""
-            - **Shop Floor Data Processing:** Import and automation of daily production shift records, weighings, and rejections consolidation.
-            - **Loss Metrics:** Automatic unit conversion (meters of film, weight in kg, and financial impact (€) per production batch).
-            - **Loss Metrics:** Automatic unit conversion (meters of film, weight in kg, and financial impact (€) per production batch).
-            """)
+        st.markdown("""
+        <div style="background:#12263f; border-left:4px solid #38bdf8; padding:1rem 1.2rem; border-radius:8px;
+                    color:#e2e8f0; line-height:1.6; margin:1.5rem 0 2rem 0;">
+        <b>Data note:</b> the production dataset (1,792 records) is synthetic, generated from my 15 years of experience in food production. Figures illustrate the costing model and are not measurements from a specific plant.
+        </div>
+        """, unsafe_allow_html=True)
 
-            st.markdown("#### 3. Defect Categorization & Pareto Analysis")
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                st.markdown('<div class="metric-card"><b>Weighing Decalibration</b><br>Monitoring losses from bags rejected due to weight outside legal/specification limits.</div>', unsafe_allow_html=True)
-            with c2:
-                st.markdown('<div class="metric-card"><b>Printing & Dating Errors</b><br>Identification of batches with labeling, barcode, or expiration date defects.</div>', unsafe_allow_html=True)
-            with c3:
-                st.markdown('<div class="metric-card"><b>Sealing / Packaging Defects</b><br>Mapping rejections due to poorly sealed packs, holes, or mechanical film deformation.</div>', unsafe_allow_html=True)
-
-            st.markdown("#### 4. Results & Operational Impact")
-            st.write("""
-            * **Real Cost Visibility:** Identification of the root cause responsible for over 70% of accumulated plastic film waste.
-            * **Dynamic Dashboard:** Executive report with Product and Defect Category filters for quick decision-making by the Production and Quality team.
-            """)
-
-            st.markdown("---")
-            st.link_button("💻 View GitHub Repository", "https://github.com/litomanen/excel_vffs_waste_dashboard")
-
+        _, col_lnk, _ = st.columns([1, 2, 1])
+        with col_lnk:
+            st.link_button("💻 View GitHub Repository", "https://github.com/litomanen/excel_vffs_waste_dashboard", use_container_width=True)
+        st.write("")
         st.divider()
 
 # --- 4. CONTACTO ---
