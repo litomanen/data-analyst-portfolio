@@ -23,7 +23,7 @@ jobs:
 
       - name: Abrir app e clicar no botão se estiver inativa
         env:
-          STREAMLIT_URL: "https://data-analyst-portfolio-xflapcl2gg22psiznoksbj.streamlit.app/"
+          STREAMLIT_URL: "https://joao-silva-data-analyst-portfolio.streamlit.app/"
         run: |
           python - <<'EOF'
           import os
