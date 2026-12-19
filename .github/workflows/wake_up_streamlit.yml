@@ -30,6 +30,7 @@ jobs:
           from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
           url = os.environ["STREAMLIT_URL"]
+          
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
               page = browser.new_page()
@@ -49,6 +50,5 @@ jobs:
 
               print("Título atual:", page.title())
               browser.close()
-          EOF
-          "
+EOF
               
