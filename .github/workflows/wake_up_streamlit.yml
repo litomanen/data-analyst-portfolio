@@ -9,6 +9,7 @@ on:
 jobs:
   wake-up:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Configurar Python
         uses: actions/setup-python@v7
@@ -24,28 +25,30 @@ jobs:
         env:
           STREAMLIT_URL: "https://data-analyst-portfolio-xflapcl2gg22psiznoksbj.streamlit.app/"
         run: |
-          python -c "
-          import os, time
-          from playwright.sync_api import sync_playwright
+          python - <<'EOF'
+          import os
+          from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
-          url = os.environ['STREAMLIT_URL']
+          url = os.environ["STREAMLIT_URL"]
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
               page = browser.new_page()
-              print(f'A aceder a {url}...')
-              page.goto(url, wait_until='networkidle', timeout=60000)
+              print(f"A aceder a {url}...")
+              page.goto(url, wait_until="domcontentloaded", timeout=90000)
 
-              # Procura o botão de reativação do Streamlit Cloud
-              wake_button = page.locator('button', has_text='Yes, get this app back up!')
-              if wake_button.count() > 0:
-                  print('App inativa detetada. A clicar no botão...')
-                  wake_button.first.click()
-                  # Espera até 60s para o contentor arrancar e a app carregar
-                  page.wait_for_timeout(45000)
-                  print('App reativada.')
-              else:
-                  print('A app já estava ativa.')
+              wake_button = page.get_by_role("button", name="Yes, get this app back up!")
+              try:
+                  wake_button.wait_for(state="visible", timeout=15000)
+                  print("App inativa detetada. A clicar no botão...")
+                  wake_button.click()
+                  page.wait_for_timeout(90000)
+                  print("Espera concluída após reativação.")
+              except PlaywrightTimeoutError:
+                  print("Botão de reativação não apareceu; a verificar carregamento...")
+                  page.wait_for_timeout(20000)
 
+              print("Título atual:", page.title())
               browser.close()
+          EOF
           "
               
