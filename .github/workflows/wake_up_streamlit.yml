@@ -50,5 +50,5 @@ jobs:
 
               print("Título atual:", page.title())
               browser.close()
-            EOF
+          EOF
               
